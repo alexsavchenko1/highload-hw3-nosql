@@ -1,0 +1,92 @@
+services:
+  namenode:
+    image: apache/hadoop:3.4.1
+    platform: linux/amd64
+    hostname: namenode
+    user: root
+    environment:
+      HADOOP_HEAPSIZE_MAX: 512m
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        if [ ! -f /hdfs/name/current/VERSION ]; then
+          hdfs namenode -format -nonInteractive || exit 1
+        fi
+        exec hdfs namenode
+    ports:
+      - "127.0.0.1:9870:9870"
+    volumes:
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - namenode-data:/hdfs/name
+
+  datanode-1:
+    image: apache/hadoop:3.4.1
+    platform: linux/amd64
+    hostname: datanode-1
+    user: root
+    environment:
+      HADOOP_HEAPSIZE_MAX: 512m
+    entrypoint: ["hdfs"]
+    command: ["datanode"]
+    depends_on:
+      - namenode
+    volumes:
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - datanode-1-data:/hdfs/data
+
+  datanode-2:
+    image: apache/hadoop:3.4.1
+    platform: linux/amd64
+    hostname: datanode-2
+    user: root
+    environment:
+      HADOOP_HEAPSIZE_MAX: 512m
+    entrypoint: ["hdfs"]
+    command: ["datanode"]
+    depends_on:
+      - namenode
+    volumes:
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - datanode-2-data:/hdfs/data
+
+  datanode-3:
+    image: apache/hadoop:3.4.1
+    platform: linux/amd64
+    hostname: datanode-3
+    user: root
+    environment:
+      HADOOP_HEAPSIZE_MAX: 512m
+    entrypoint: ["hdfs"]
+    command: ["datanode"]
+    depends_on:
+      - namenode
+    volumes:
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - datanode-3-data:/hdfs/data
+
+
+  hadoop-init:
+    image: apache/hadoop:3.4.1
+    platform: linux/amd64
+    user: root
+    entrypoint: ["/bin/bash", "/scripts/init.sh"]
+    depends_on:
+      - namenode
+      - datanode-1
+      - datanode-2
+      - datanode-3
+    volumes:
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./hadoop/scripts:/scripts:ro
+      - ./hadoop/target:/app:ro
+
+volumes:
+  namenode-data:
+  datanode-1-data:
+  datanode-2-data:
+  datanode-3-data:
