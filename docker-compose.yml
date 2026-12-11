@@ -85,8 +85,34 @@ services:
       - ./hadoop/scripts:/scripts:ro
       - ./hadoop/target:/app:ro
 
+
+  clickhouse:
+    image: clickhouse:25.8.33.6
+    environment:
+      CLICKHOUSE_PASSWORD: default123
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    ports:
+      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse:/docker-entrypoint-initdb.d:ro
+
+
+  redis:
+    image: redis:7.4.2
+    command: redis-server --appendonly yes --maxmemory 64mb --maxmemory-policy noeviction
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis-data:/data
+
 volumes:
   namenode-data:
   datanode-1-data:
   datanode-2-data:
   datanode-3-data:
+
+  clickhouse-data:
+
+  redis-data:
